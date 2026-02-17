@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAC2 Work Logger | Bharti Airtel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --airtel-red: #e40000; --dark-bg: #0b0f19; --card-bg: #161b22; --neon-blue: #00d4ff; }
+        body { background: var(--dark-bg); color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* Login Styles */
+        #loginOverlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(5, 5, 15, 0.98); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: var(--card-bg); border: 1px solid var(--neon-blue); padding: 30px; border-radius: 15px; width: 400px; box-shadow: 0 0 20px rgba(0, 212, 255, 0.2); }
+
+        /* Header Styles */
+        .info-header { background: var(--card-bg); border-radius: 15px; padding: 20px; border-bottom: 3px solid var(--airtel-red); margin-bottom: 30px; }
+        .contact-link { color: var(--neon-blue); text-decoration: none; font-size: 0.9rem; }
+        .contact-link:hover { text-decoration: underline; }
+        
+        /* Form & Table Styles */
+        .form-container { background: var(--card-bg); border-radius: 15px; padding: 25px; border: 1px solid #30363d; margin-top: 20px; }
+        .neon-border { border: 1px solid var(--neon-blue); box-shadow: 0 0 10px rgba(0, 212, 255, 0.1); }
+        .table-custom { background: #0d1117; color: white; border-radius: 10px; overflow: hidden; font-size: 0.9rem; }
+        label { font-weight: 500; color: #8b949e; margin-bottom: 5px; }
+        .badge-manager { background: var(--airtel-red); font-size: 0.75rem; padding: 3px 8px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <h3 class="text-danger fw-bold">BHARTI AIRTEL</h3>
+            <p class="text-white-50 small">IWAN TAC2 - SECURE ACCESS</p>
+        </div>
+        <div class="mb-3">
+            <label>Airtel OLM ID</label>
+            <input type="text" id="loginOlm" class="form-control bg-dark text-white border-secondary" placeholder="Enter OLM ID">
+        </div>
+        <div class="mb-4">
+            <label>Password</label>
+            <input type="password" id="loginPass" class="form-control bg-dark text-white border-secondary" placeholder="Enter Password">
+        </div>
+        <button onclick="validateLogin()" class="btn btn-danger w-100 fw-bold">SIGN IN</button>
+        <div id="loginError" class="text-danger small mt-3 text-center" style="display:none;">Wrong OLM ID or Password!</div>
+    </div>
+</div>
+
+<div class="container py-4" id="mainContent" style="display:none;">
+    <div class="info-header shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="fw-bold mb-0"><span style="color: var(--airtel-red)">Bharti</span> Airtel</h2>
+                <h4 class="text-white-50">Team: IWAN TAC2</h4>
+                <p class="mb-0"><i class="fas fa-envelope text-danger"></i> <a href="mailto:IWAN_TAC2@Airtel.com" class="contact-link">IWAN_TAC2@Airtel.com</a></p>
+            </div>
+            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                <div class="mb-1">
+                    <span class="badge-manager">Airtel Manager</span> <strong>Shiv Prakash Mishra</strong><br>
+                    <a href="mailto:Shiv.Mishra@airtel.com" class="contact-link">Shiv.Mishra@airtel.com</a>
+                </div>
+                <div class="mb-1">
+                    <span class="badge-manager">Team Manager</span> <strong>Mohammad Shoaib</strong><br>
+                    <a href="mailto:a_mohammad.shoaib@airtel.com" class="contact-link">a_mohammad.shoaib@airtel.com</a>
+                </div>
+                <div>
+                    <span class="badge-manager" style="background: #007bff;">Network Engineer</span> <strong>Mohit Saxena</strong><br>
+                    <a href="mailto:a_Mohit.Saxena@airtel.com" class="contact-link">a_Mohit.Saxena@airtel.com</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-container neon-border">
+        <h5 class="mb-4 text-info"><i class="fas fa-edit me-2"></i>Daily Work Entry</h5>
+        <form id="workForm" class="row g-3">
+            <div class="col-md-3">
+                <label>Airtel ID (OLM)</label>
+                <input type="text" id="airtelId" class="form-control bg-dark text-white border-secondary" readonly>
+            </div>
+            <div class="col-md-3">
+                <label>SR Number</label>
+                <input type="text" id="sr" class="form-control bg-dark text-white border-secondary" required placeholder="SR#">
+            </div>
+            <div class="col-md-3">
+                <label>LSI</label>
+                <input type="text" id="lsi" class="form-control bg-dark text-white border-secondary" required placeholder="LSI#">
+            </div>
+            <div class="col-md-6">
+                <label>Action Performed</label>
+                <select id="action" class="form-select bg-dark text-white border-secondary" onchange="handleActionLogic()">
+                    <option value="">--Select Action--</option>
+                    <option>Circle Coordination | ODU Changed</option>
+                    <option>Circle Coordination | CRC Error</option>
+                    <option>Circle Coordination | Duplex Issue</option>
+                    <option>Circle Coordination | Firmware Upgrade</option>
+                    <option>Circle Coordination | RF IP Incorrect</option>
+                    <option>Circle Coordination | IP Conflict</option>
+                    <option>Circle Coordination | Credential Issue</option>
+                    <option>Circle Coordination | Public IP</option>
+                    <option>Circle Coordination | BTS Flapping</option>
+                    <option>Circle Coordination | Low RSSI</option>
+                    <option>Circle Coordination | RF Unmanaged</option>
+                    <option>Circle Coordination | Huge Interference</option>
+                    <option>Circle Coordination | Laptop Testing</option>
+                    <option>Circle Coordination | Ethernet Port Flapping</option>
+                    <option>Circle Coordination | Configuration Issue</option>
+                    <option>Circle Coordination | ODU Reboot Issue</option>
+                    <option>Circle Coordination | CPE Down</option>
+                    <option>Circle Coordination | BTS Down</option>
+                    <option>Frequency Change</option>
+                    <option>RF Observation</option>
+                    <option>OEM</option>
+                    <option>ODU Configuration | Data VLAN Tagged</option>
+                    <option>ODU Configuration | Band Add</option>
+                    <option>ODU configuration | Firmware Upgrade</option>
+                    <option>ODU configuration | Tx Power/Antenna Gain</option>
+                    <option>ODU configuration | Device Register</option>
+                    <option>ODU configuration | NSS Command</option>
+                    <option>ODU configuration | Multicast Enable</option>
+                    <option>ODU configuration | Reset ODU</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Field Visit Required</label>
+                <select id="fieldVisit" class="form-select bg-dark text-white border-secondary">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="button" onclick="submitData()" id="subBtn" class="btn btn-danger w-100 fw-bold">SUBMIT WORK</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="mt-5">
+        <h4 class="text-info">Recent Work Logs (Live Sheet Data)</h4>
+        <div class="table-responsive">
+            <table class="table table-custom mt-3">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Airtel ID</th><th>SR</th><th>LSI</th><th>Action</th><th>Field Visit</th>
+                    </tr>
+                </thead>
+                <tbody id="logsTable"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxlQFs_E8O6jSVP8_tIYBpQqZXeDDenJMR9GwZ1Qy0koFnR3IppyIM1RAGML8lXSEp0/exec";
+    
+    // Allowed OLM IDs
+    const allowedOLMs = ["A1D49DA9", "A1C2TQLB", "A1EXVUMM", "A1XYDTAX", "A1PWUZ5D", "A1FSHPPG", "A19XR9NT", "A1U9YLOG", "A1E68IWH", "A14CXZHS", "A1OZLS70", "A1Q0091F", "A1WIIBU0", "B0272259"];
+    const MASTER_PASS = "IWANTAC2";
+
+    function validateLogin() {
+        const olm = document.getElementById('loginOlm').value.trim().toUpperCase();
+        const pass = document.getElementById('loginPass').value;
+        const error = document.getElementById('loginError');
+
+        if (allowedOLMs.includes(olm) && pass === MASTER_PASS) {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('airtelId').value = olm;
+            loadLogs();
+        } else {
+            error.style.display = 'block';
+            error.innerText = "Wrong OLM ID or Password!";
+        }
+    }
+
+    function handleActionLogic() {
+        const action = document.getElementById('action').value;
+        const fieldVisit = document.getElementById('fieldVisit');
+
+        const noVisitActions = [
+            "Frequency Change", "RF Observation", "ODU Configuration | Data VLAN Tagged", 
+            "ODU Configuration | Band Add", "ODU configuration | Firmware Upgrade", 
+            "ODU configuration | Tx Power/Antenna Gain", "ODU configuration | Device Register", 
+            "ODU configuration | NSS Command", "ODU configuration | Multicast Enable", 
+            "ODU configuration | Reset ODU"
+        ];
+
+        if (noVisitActions.includes(action)) {
+            fieldVisit.value = "No";
+            fieldVisit.disabled = true;
+        } else if (action === "OEM") {
+            fieldVisit.disabled = false;
+        } else {
+            fieldVisit.value = "Yes";
+            fieldVisit.disabled = false;
+        }
+    }
+
+    async function submitData() {
+        const btn = document.getElementById('subBtn');
+        const data = {
+            airtelId: document.getElementById('airtelId').value,
+            sr: document.getElementById('sr').value,
+            lsi: document.getElementById('lsi').value,
+            action: document.getElementById('action').value,
+            fieldVisit: document.getElementById('fieldVisit').value
+        };
+
+        if(!data.sr || !data.action) return alert("Please fill SR and Action!");
+
+        btn.innerText = "Uploading...";
+        btn.disabled = true;
+
+        try {
+            await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) });
+            alert("Work Uploaded Successfully!");
+            location.reload();
+        } catch (e) { 
+            alert("Error in submission!"); 
+            btn.disabled = false; 
+            btn.innerText = "SUBMIT WORK";
+        }
+    }
+
+    async function loadLogs() {
+        try {
+            const res = await fetch(SCRIPT_URL);
+            const data = await res.json();
+            const table = document.getElementById('logsTable');
+            table.innerHTML = data.map(row => `
+                <tr>
+                    <td>${row.id}</td><td>${row.sr}</td><td>${row.lsi}</td>
+                    <td>${row.action}</td><td>${row.field}</td>
+                </tr>
+            `).reverse().slice(0, 10).join('');
+        } catch (e) { console.log("Loading error"); }
+    }
+</script>
+</body>
+</html>
